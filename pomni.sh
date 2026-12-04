@@ -1065,7 +1065,7 @@ as_user ln -sf "$home/Pictures/wallpaper/eva.jpg" "$home/.local/share/bg"
 # Fastfetch
 as_user mkdir -p "$home/.config/fastfetch"
 as_user sh -c 'cat > "$HOME/.config/fastfetch/config.jsonc"' <<'EOF'
-{ "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json", "modules": [ "title", "separator", "os", "kernel", "uptime", "packages", "cpu", "wm", "memory", "colors" ] }
+{"$schema":"https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json","logo":{"source":"~/.config/fastfetch/rose_ascii.txt","type":"auto","height":7,"padding":{"top":0,"left":0}},"display":{"separator":""},"modules":[{"key":"USER   ","keyColor":"38;5;5","type":"title","format":"{1}"},{"key":"OS     ","keyColor":"38;5;5","type":"os","format":"{3}"},{"key":"KERNEL ","keyColor":"38;5;5","type":"kernel","format":"{2}"},{"key":"UPTIME ","keyColor":"38;5;5","type":"uptime"},{"key":"PKGS   ","keyColor":"38;5;5","type":"packages","format":"{pacman}"},{"key":"SHELL  ","keyColor":"38;5;5","type":"shell","format":"{1}"},{"key":"WM     ","keyColor":"38;5;5","type":"wm","format":"{1} ({3})"}]}
 EOF
 as_user sh -c 'cat > "$HOME/.config/fastfetch/rose_ascii.txt"' <<'EOF'
 $1           ,

@@ -807,6 +807,65 @@ EOF
 # Make blocks runable
 chmod +x "$home"/.local/bin/statusbar/sb-*
 
+# dmenu filtered
+sudo -u "$name" sh -c 'cat > "$HOME/.local/bin/dmenu_run_filtered"' <<'EOF'
+#!/bin/sh
+list="${XDG_CONFIG_HOME:-$HOME/.config}/dmenu/ignore"
+mkdir -p "$(dirname "$list")" && touch "$list"
+dmenu_path | awk '
+  NR == FNR {
+    if ($0 ~ /^[[:space:]]*(#|$)/) next
+    if (sub(/^re:/, "")) re[++n] = $0
+    else exact[$0] = 1
+    next
+  }
+  {
+    if ($0 in exact) next
+    for (i = 1; i <= n; i++) if ($0 ~ re[i]) next
+    print
+  }
+' "$list" - | dmenu "$@" | ${SHELL:-/bin/sh} &
+EOF
+chmod +x "$home"/.local/bin/dmenu_run_filtered
+as_user mkdir -p "$home/.config/dmenu"
+as_user sh -c 'cat > "$HOME/.config/dmenu/ignore"' <<'EOF'
+mouse-dpi-tool
+mouse-test
+[
+addr2line
+ar
+as
+aclocal
+addftinfo
+addgnupghome
+addpart
+afmtodit
+asn1Coding
+asn1Decoding
+asn1Parser
+attr
+auditctl
+applygnupgdefaults
+arpd
+arping
+ahost
+adig
+b2sum
+base32
+base64
+basenc
+basename
+bunzip2
+bzcat
+bzdiff
+bsdcat
+bsdcpio
+bsdtar
+bsdunzip
+brotli
+grub
+EOF
+
 # TLP (laptops only)
 if [ "$laptop" -eq 1 ]; then
 whiptail \
@@ -1242,7 +1301,6 @@ image/png=nsxiv.desktop
 image/jpeg=nsxiv.desktop
 image/gif=nsxiv.desktop
 image/bmp=nsxiv.desktop
-video/x-matroska=mpv.desktop
 video/mp4=mpv.desktop
 video/x-matroska=mpv.desktop
 video/webm=mpv.desktop

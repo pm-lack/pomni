@@ -52,8 +52,8 @@ Common
 - Mod+Enter,                Spawn terminal
 - Mod+q,                    Close window
 - ModShift+q,               Close window
-- Mod+d,                    dmenu
-- ModShift+d,               dmenu
+- Mod+d,                    dmenu filtered
+- ModShift+d,               dmenu unfiltered
 - Mod+j,                    Cycle thru windows by stack order
 - Mod+k,                    Cycle thru windows by reverse stack order
 - Mod+Space,                Swap focused window with master (zoom)

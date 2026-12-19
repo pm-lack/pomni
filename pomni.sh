@@ -810,67 +810,37 @@ chmod +x "$home"/.local/bin/statusbar/sb-*
 # dmenu filtered
 as_user sh -c 'cat > "$HOME/.local/bin/dmenu_run_filtered"' <<'EOF'
 #!/bin/sh
-cfg="${XDG_CONFIG_HOME:-$HOME/.config}/dmenu"
-mkdir -p "$cfg"
-dmenu_path | awk -v dir="$cfg" '
+list="${XDG_CONFIG_HOME:-$HOME/.config}/dmenu/ignore"
+mkdir -p "$(dirname "$list")" && touch "$list"
+dmenu_path | awk -v list="$list" '
 BEGIN {
-  n = split("ignore ignore.auto", files, " ")
-  for (f = 1; f <= n; f++) {
-    file = dir "/" files[f]
-    while ((getline line < file) > 0) {
-      sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
-      if (line == "" || line ~ /^#/) continue
-      if (line ~ /^re:/) re[++nre] = substr(line, 4)
-      else exact[line] = 1
-    }
-    close(file)
+  while ((getline line < list) > 0) {
+    sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
+    if (line == "" || line ~ /^#/) continue
+    if (line ~ /^re:/) re[++n] = substr(line, 4)
+    else exact[line] = 1
   }
+  close(list)
 }
 {
   if ($0 in exact) next
-  for (i = 1; i <= nre; i++) if ($0 ~ re[i]) next
+  for (i = 1; i <= n; i++) if ($0 ~ re[i]) next
   print
 }' | dmenu "$@" | ${SHELL:-/bin/sh} &
 EOF
 chmod +x "$home"/.local/bin/dmenu_run_filtered
+ignore="$home/.config/dmenu/ignore"
 as_user mkdir -p "$home/.config/dmenu"
-as_user sh -c 'cat > "$HOME/.config/dmenu/ignore"' <<'EOF'
-mouse-dpi-tool
-mouse-test
-[
-addr2line
-ar
-as
-aclocal
-addftinfo
-addgnupghome
-addpart
-afmtodit
-asn1Coding
-asn1Decoding
-asn1Parser
-attr
-auditctl
-applygnupgdefaults
-arpd
-arping
-ahost
-adig
-b2sum
-base32
-base64
-basenc
-basename
-bunzip2
-bzcat
-bzdiff
-bsdcat
-bsdcpio
-bsdtar
-bsdunzip
-brotli
-grub
-EOF
+touch "$ignore"
+sed -i '/^# BEGIN pomni auto$/,/^# END pomni auto$/d' "$ignore"
+{
+	printf '# BEGIN pomni auto\n'
+	pacman -Qqd | pacman -Qlq - 2>/dev/null |
+		awk -F/ 'NF == 4 && ($3 == "bin" || $3 == "sbin") { print $4 }' |
+		sort -u
+	printf '# END pomni auto\n'
+} >> "$ignore"
+chown "$name": "$ignore"
 
 # TLP (laptops only)
 if [ "$laptop" -eq 1 ]; then

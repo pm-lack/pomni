@@ -714,7 +714,7 @@ vol=$(awk -v v="$vol" 'BEGIN { printf "%.0f", v * 100 }')
 echo "[vol:$vol%]"
 EOF
 sudo -u "$name" sh -c 'cat > "$HOME/.local/bin/statusbar/sb-clock"' <<'EOF'
-##!/bin/sh
+#!/bin/sh
 case $BLOCK_BUTTON in
 	1) today=$(date +%e | tr -d ' ')
 	   notify-send -h string:x-dunst-stack-tag:sb-clock \

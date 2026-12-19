@@ -375,7 +375,7 @@ General\UseCustomUITheme=true
 
 [RSS]
 AutoDownloader\DownloadRepacks=true
-AutoDownloader\SmartEpisodeFilter=s(\\d+)e(\\d+), (\\d+)x(\\d+), "(\\d{4}[.\\-]\\d{1,2}[.\\-]\\d{1,2})", "(\\d{1,2}[.\\-]\\d{1,2}[.\\-]\\d{4})"
+AutoDownloader\SmartEpisode=s(\\d+)e(\\d+), (\\d+)x(\\d+), "(\\d{4}[.\\-]\\d{1,2}[.\\-]\\d{1,2})", "(\\d{1,2}[.\\-]\\d{1,2}[.\\-]\\d{4})"
 
 [TorrentProperties]
 SplitterSizes="200,471"
@@ -713,7 +713,7 @@ vol=${vol#Volume: }
 vol=$(awk -v v="$vol" 'BEGIN { printf "%.0f", v * 100 }')
 echo "[vol:$vol%]"
 EOF
-sudo -u "$name" sh -c 'cat > "$HOME/.local/bin/statusbar/sb-clock"' <<'EOF'
+as_user sh -c 'cat > "$HOME/.local/bin/statusbar/sb-clock"' <<'EOF'
 #!/bin/sh
 case $BLOCK_BUTTON in
 	1) today=$(date +%e | tr -d ' ')
@@ -808,23 +808,29 @@ EOF
 chmod +x "$home"/.local/bin/statusbar/sb-*
 
 # dmenu filtered
-sudo -u "$name" sh -c 'cat > "$HOME/.local/bin/dmenu_run_filtered"' <<'EOF'
+as_user sh -c 'cat > "$HOME/.local/bin/dmenu_run_filtered"' <<'EOF'
 #!/bin/sh
-list="${XDG_CONFIG_HOME:-$HOME/.config}/dmenu/ignore"
-mkdir -p "$(dirname "$list")" && touch "$list"
-dmenu_path | awk '
-  NR == FNR {
-    if ($0 ~ /^[[:space:]]*(#|$)/) next
-    if (sub(/^re:/, "")) re[++n] = $0
-    else exact[$0] = 1
-    next
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/dmenu"
+mkdir -p "$cfg"
+dmenu_path | awk -v dir="$cfg" '
+BEGIN {
+  n = split("ignore ignore.auto", files, " ")
+  for (f = 1; f <= n; f++) {
+    file = dir "/" files[f]
+    while ((getline line < file) > 0) {
+      sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
+      if (line == "" || line ~ /^#/) continue
+      if (line ~ /^re:/) re[++nre] = substr(line, 4)
+      else exact[line] = 1
+    }
+    close(file)
   }
-  {
-    if ($0 in exact) next
-    for (i = 1; i <= n; i++) if ($0 ~ re[i]) next
-    print
-  }
-' "$list" - | dmenu "$@" | ${SHELL:-/bin/sh} &
+}
+{
+  if ($0 in exact) next
+  for (i = 1; i <= nre; i++) if ($0 ~ re[i]) next
+  print
+}' | dmenu "$@" | ${SHELL:-/bin/sh} &
 EOF
 chmod +x "$home"/.local/bin/dmenu_run_filtered
 as_user mkdir -p "$home/.config/dmenu"
